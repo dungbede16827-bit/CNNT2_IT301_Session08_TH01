@@ -31,7 +31,7 @@ class WaitingLine:
         return " -> ".join(parts + ["None"])
 
     def add_last(self, value):
-        """N?i m?t node v?o cu?i h?ng trong O(1)."""
+        """Nối một node vào cuối hàng trong O(1)."""
         node = Node(value)
         if self.tail is None:
             self.head = node
@@ -41,7 +41,7 @@ class WaitingLine:
             self.tail = node
 
     def remove_first(self):
-        """L?y gi? tr? ??u h?ng; b?o l?i n?u h?ng r?ng."""
+        """Lấy giá trị đầu hàng; báo lỗi nếu hàng rỗng."""
         if self.head is None:
             raise IndexError(EMPTY_MESSAGE)
         value = self.head.value
@@ -51,7 +51,7 @@ class WaitingLine:
         return value
 
     def count(self):
-        """??m node b?ng c?ch duy?t t? head trong O(n)."""
+        """Đếm node bằng cách duyệt từ head trong O(n)."""
         total = 0
         current = self.head
         while current is not None:
@@ -60,7 +60,7 @@ class WaitingLine:
         return total
 
     def find(self, value):
-        """Tr? v? tr? t? 0 c?a l?n xu?t hi?n ??u ti?n, ho?c None."""
+        """Trả về vị trí từ 0 của lần xuất hiện đầu tiên, hoặc None."""
         index = 0
         current = self.head
         while current is not None:
@@ -71,7 +71,7 @@ class WaitingLine:
         return None
 
     def remove(self, value):
-        """X?a l?n xu?t hi?n ??u ti?n v? gi? ??ng head, tail trong O(n)."""
+        """Xóa lần xuất hiện đầu tiên và giữ đúng head, tail trong O(n)."""
         previous = None
         current = self.head
         while current is not None:
@@ -92,7 +92,7 @@ class WaitingLine:
 
 
 def take_ticket(line):
-    """C?p m? k? ti?p v? n?i kh?ch v?o cu?i h?ng."""
+    """Cấp mã kế tiếp và nối khách vào cuối hàng."""
     line.issued += 1
     value = f"VP{line.issued:03d}"
     line.add_last(value)
@@ -108,30 +108,30 @@ def make_line():
 
 
 def normalize(text):
-    """Chu?n h?a m?; ch? nh?n VP theo sau b?i ??ng ba ch? s? ASCII."""
+    """Chuẩn hóa mã; chỉ nhận VP theo sau bởi đúng ba chữ số ASCII."""
     value = text.strip().upper()
     if len(value) != 5 or value[:2] != "VP" or not value[2:].isascii() or not value[2:].isdigit():
-        raise ValueError("S\u1ed1 th\u1ee9 t\u1ef1 ph\u1ea3i c\u00f3 d\u1ea1ng VP v\u00e0 3 ch\u1eef s\u1ed1")
+        raise ValueError("Số thứ tự phải có dạng VP và 3 chữ số")
     return value
 
 
 def call_next(line):
-    """L?y kh?ch ??u h?ng."""
+    """Lấy khách đầu hàng."""
     return line.remove_first()
 
 
 def position(line, text):
-    """Tra v? tr? 1-based c?a m? trong h?ng."""
+    """Tra vị trí 1-based của mã trong hàng."""
     value = normalize(text)
     index = line.find(value)
     if index is None:
-        raise ValueError(f"Kh\u00f4ng c\u00f3 s\u1ed1 {value} trong h\u00e0ng ch\u1edd")
+        raise ValueError(f"Không có số {value} trong hàng chờ")
     return index + 1
 
 
 def leave(line, text):
-    """X?a kh?ch kh?i h?ng v? tr? m? ?? chu?n h?a."""
+    """Xóa khách khỏi hàng với mã đã chuẩn hóa."""
     value = normalize(text)
     if not line.remove(value):
-        raise ValueError(f"Kh\u00f4ng c\u00f3 s\u1ed1 {value} trong h\u00e0ng ch\u1edd")
+        raise ValueError(f"Không có số {value} trong hàng chờ")
     return value
